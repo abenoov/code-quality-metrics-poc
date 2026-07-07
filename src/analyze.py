@@ -25,9 +25,30 @@ from datetime import datetime, timezone
 # ---------------------------------------------------------------------------
 
 def fetch_repo(repo_url: str, commit_ref: str, target_dir: str) -> None:
-    """Clone repo at given commit ref into target_dir."""
-    subprocess.run(
+    """Clone repo at given commit ref into target_dir.
+
+    Try a shallow clone of the reference (tag or branch); fall back to a full
+    clone plus an explicit checkout for references a shallow clone cannot resolve
+    (for example a bare 40-character commit SHA). This mirrors FetchRepo in
+    chaincode/metrics.go so the off-chain and on-chain fetch behave identically.
+    """
+    shallow = subprocess.run(
         ["git", "clone", "--depth", "1", "--branch", commit_ref, repo_url, target_dir],
+        capture_output=True,
+    )
+    if shallow.returncode == 0:
+        return
+
+    # Clean a possible partial clone before the fallback attempt.
+    shutil.rmtree(target_dir, ignore_errors=True)
+    subprocess.run(
+        ["git", "clone", repo_url, target_dir],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "checkout", commit_ref],
+        cwd=target_dir,
         check=True,
         capture_output=True,
     )
@@ -70,8 +91,7 @@ def compute_cc(repo_dir: str, file_list: list[str]) -> dict:
     Compute per-function Cyclomatic Complexity for every .py file.
     Returns { 'all_values': [...], 'avg_cc': float, 'num_functions': int }.
     """
-    from radon.complexity import cc_visit, average_complexity
-    from radon.visitors import ComplexityVisitor
+    from radon.complexity import cc_visit
 
     all_cc = []
 
@@ -82,7 +102,12 @@ def compute_cc(repo_dir: str, file_list: list[str]) -> dict:
                 source = fh.read()
             blocks = cc_visit(source)
             for block in blocks:
-                all_cc.append(block.complexity)
+                # cc_visit flattens every function and method into this list and
+                # ALSO emits each class as an aggregate block (letter 'C'). Count
+                # only individual functions and methods, once each, so this value
+                # matches the on-chain accumulation in chaincode/metrics.go.
+                if block.letter != "C":
+                    all_cc.append(block.complexity)
         except SyntaxError:
             pass   # skip unparseable files
 

@@ -27,5 +27,10 @@ RUN apt-get update \
 COPY --from=build /chaincode-server /chaincode-server
 COPY cbo.py /opt/reputation/cbo.py
 ENV CBO_SCRIPT=/opt/reputation/cbo.py
+# analyze.py is the reference analysis script whose SHA-256 SubmitMetrics
+# verifies against the client-submitted analyzerHash (Sections 4.3.4, 5.2.4).
+# It is a byte-identical copy of src/analyze.py; keep the two in sync.
+COPY analyze.py /opt/reputation/analyze.py
+ENV ANALYZER_SCRIPT=/opt/reputation/analyze.py
 EXPOSE ${CC_SERVER_PORT}
 CMD ["/chaincode-server"]

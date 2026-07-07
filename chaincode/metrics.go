@@ -96,12 +96,14 @@ type AnalysisResult struct {
 	NumClasses   int
 }
 
-// ccBlock mirrors one entry of `radon cc --json`. A class block carries its own
-// complexity and a nested list of method blocks.
+// ccBlock mirrors one entry of `radon cc --json`. Radon flattens every function
+// and method into the per-file list (and additionally emits each class as an
+// aggregate block of type "class"), so only the Type and Complexity fields are
+// needed: methods are already present as top-level "method" entries and must not
+// be counted again by descending into a class's nested method list.
 type ccBlock struct {
-	Type       string    `json:"type"`
-	Complexity int       `json:"complexity"`
-	Methods    []ccBlock `json:"methods"`
+	Type       string `json:"type"`
+	Complexity int    `json:"complexity"`
 }
 
 // rawStats mirrors one entry of `radon raw --json`.
@@ -146,7 +148,14 @@ func RunAnalysis(repoDir, cboScript string) (AnalysisResult, error) {
 			continue // skip files radon reported as parse errors
 		}
 		for _, b := range blocks {
-			ccSum, ccCount = accumulateCC(b, ccSum, ccCount)
+			// Count each function and method exactly once. Radon already lists
+			// every method at the top level, so class aggregate blocks (type
+			// "class") are skipped rather than recursed into, which would
+			// double-count their methods.
+			if b.Type == "function" || b.Type == "method" {
+				ccSum += b.Complexity
+				ccCount++
+			}
 		}
 	}
 	if ccCount == 0 {
@@ -188,18 +197,20 @@ func RunAnalysis(repoDir, cboScript string) (AnalysisResult, error) {
 	return res, nil
 }
 
-// accumulateCC walks a cc block, adding the complexity of every function and
-// method (recursing into class method lists) to the running total.
-func accumulateCC(b ccBlock, sum, count int) (int, int) {
-	switch b.Type {
-	case "function", "method":
-		sum += b.Complexity
-		count++
+// HashFile returns the SHA-256 hex digest of the file at path. SubmitMetrics
+// uses it to verify the client-submitted analyzerHash against the analysis
+// script actually installed on the peer (Sections 4.3.4, 5.2.4).
+func HashFile(path string) (string, error) {
+	fh, err := os.Open(path)
+	if err != nil {
+		return "", err
 	}
-	for _, m := range b.Methods {
-		sum, count = accumulateCC(m, sum, count)
+	defer fh.Close()
+	hasher := sha256.New()
+	if _, err := io.Copy(hasher, fh); err != nil {
+		return "", err
 	}
-	return sum, count
+	return hex.EncodeToString(hasher.Sum(nil)), nil
 }
 
 // ccSubscale maps Average Cyclomatic Complexity to a 0-100 subscale using the

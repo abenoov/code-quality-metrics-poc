@@ -3,9 +3,10 @@
   "projectName": "requests-v2.29.0",
   "commitRef": "v2.29.0",
   "contentHash": "f54145ea5e97d3b440a848f1f11c2b1ec381221636d563b2a62659d648ed1488",
+  "analyzerHash": "9f8c4ae579e37f751eac07d799a382ef1c1b57d4f18b6662af72962baa99167a",
   "numFilesAnalysed": 35,
-  "avgCC": 2.89,
-  "numFunctions": 650,
+  "avgCC": 2.93,
+  "numFunctions": 581,
   "totalSLOC": 6775,
   "totalLLOC": 5299,
   "totalComments": 865,
@@ -15,5 +16,5 @@
   "cboSubscale": 100,
   "reputationScore": 100.0,
   "analysisTool": "radon 6.0.1 + custom-cbo-ast",
-  "timestamp": "2026-04-13T12:24:19.428352+00:00"
+  "timestamp": "2026-07-07T16:19:13.296539+00:00"
 }

@@ -76,7 +76,7 @@ def test_1():
     r = analyse_repo("https://github.com/psf/requests", "v2.31.0")
     check("contentHash matches Chapter 6", r["contentHash"] == EXPECTED_HASH_2310, r["contentHash"][:16] + "...")
     check("numFilesAnalysed = 35", r["numFiles"] == 35, str(r["numFiles"]))
-    check("avgCC = 2.89", r["avgCC"] == 2.89, str(r["avgCC"]))
+    check("avgCC = 2.93", r["avgCC"] == 2.93, str(r["avgCC"]))
     check("totalSLOC = 6791", r["totalSLOC"] == 6791, str(r["totalSLOC"]))
     check("avgCBO = 3.44", r["avgCBO"] == 3.44, str(r["avgCBO"]))
     check("reputationScore = 100.0", r["score"] == 100.0, str(r["score"]))
@@ -93,7 +93,7 @@ def test_2(r_2310):
     )
     check("hashes differ between versions", r_2290["contentHash"] != r_2310["contentHash"])
     check("v2.29.0 totalSLOC = 6775", r_2290["totalSLOC"] == 6775, str(r_2290["totalSLOC"]))
-    check("avgCC stable across versions (2.89)", r_2290["avgCC"] == 2.89, str(r_2290["avgCC"]))
+    check("avgCC stable across versions (2.93)", r_2290["avgCC"] == 2.93, str(r_2290["avgCC"]))
 
 
 def test_3():
@@ -106,8 +106,8 @@ def test_3():
     score = composite_score(cc_subscale(cc["avg_cc"]), cbo_subscale(cbo["avg_cbo"]))
 
     candidates = [
-        {"project": "requests v2.31.0", "avgCC": 2.89, "avgCBO": 3.44, "score": 100.0},
-        {"project": "flask 3.0.0", "avgCC": 2.87, "avgCBO": 2.41, "score": 100.0},
+        {"project": "requests v2.31.0", "avgCC": 2.93, "avgCBO": 3.44, "score": 100.0},
+        {"project": "flask 3.0.0", "avgCC": 2.86, "avgCBO": 2.41, "score": 100.0},
         {"project": "synthetic module", "avgCC": cc["avg_cc"], "avgCBO": cbo["avg_cbo"], "score": score},
     ]
     max_cc, max_cbo, min_score = 5.0, 6.0, 70.0
@@ -116,7 +116,7 @@ def test_3():
         for c in candidates
         if c["avgCC"] <= max_cc and c["avgCBO"] <= max_cbo and c["score"] >= min_score
     ]
-    check("synthetic avgCC = 11.67", cc["avg_cc"] == 11.67, str(cc["avg_cc"]))
+    check("synthetic avgCC = 11.14", cc["avg_cc"] == 11.14, str(cc["avg_cc"]))
     check("synthetic avgCBO = 7.0", cbo["avg_cbo"] == 7.0, str(cbo["avg_cbo"]))
     check("synthetic reputationScore = 62.5", score == 62.5, str(score))
     check("query includes requests and flask only", included == ["requests v2.31.0", "flask 3.0.0"], str(included))

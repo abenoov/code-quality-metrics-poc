@@ -34,6 +34,23 @@ func cboScriptPath() string {
 	return "cbo.py"
 }
 
+// analyzerScriptPath returns the location of the reference analysis script
+// (analyze.py) installed alongside the ChainCode. Its SHA-256 digest is the
+// analyzer hash the peer verifies against the client-submitted value in
+// SubmitMetrics (Sections 4.3.4, 5.2.4).
+func analyzerScriptPath() string {
+	if p := os.Getenv("ANALYZER_SCRIPT"); p != "" {
+		return p
+	}
+	if exe, err := os.Executable(); err == nil {
+		candidate := filepath.Join(filepath.Dir(exe), "analyze.py")
+		if _, statErr := os.Stat(candidate); statErr == nil {
+			return candidate
+		}
+	}
+	return "analyze.py"
+}
+
 // SubmitMetrics is the primary write operation (Sections 4.7.2 and 5.3.2).
 //
 // Crucially, the function accepts NO pre-computed metric values: every peer that
@@ -43,7 +60,9 @@ func cboScriptPath() string {
 // committed only if both endorsing peers produced byte-identical results. This
 // is the multi-party endorsement defence against fabricated metrics (Section
 // 4.4.2). The analyzerHash is supplied by the client and identifies the version
-// of the analysis algorithm used.
+// of the analysis algorithm used; each peer verifies it against the SHA-256 of
+// its own locally installed analysis script before doing any work, so a version
+// mismatch in the analysis tooling fails endorsement (Sections 4.3.4, 5.2.4).
 func (s *SmartContract) SubmitMetrics(
 	ctx contractapi.TransactionContextInterface,
 	repoURL string,
@@ -55,6 +74,19 @@ func (s *SmartContract) SubmitMetrics(
 
 	if repoURL == "" || commitRef == "" || developerID == "" {
 		return nil, fmt.Errorf("repoURL, commitRef and developerID are required")
+	}
+
+	// 0. Algorithm-integrity check (Sections 4.3.4, 5.2.4). The peer recomputes
+	//    the SHA-256 of its own locally installed analysis script and rejects the
+	//    proposal if it does not match the analyzerHash supplied by the client.
+	//    A version mismatch in the installed analysis tooling therefore fails
+	//    endorsement before any repository is fetched or record constructed.
+	localAnalyzerHash, err := HashFile(analyzerScriptPath())
+	if err != nil {
+		return nil, fmt.Errorf("reading local analyzer script: %w", err)
+	}
+	if analyzerHash != localAnalyzerHash {
+		return nil, fmt.Errorf("analyzer hash mismatch: proposal has %q, peer computed %q", analyzerHash, localAnalyzerHash)
 	}
 
 	// 1. Fetch the source code into a temporary directory inside the peer.

@@ -1,10 +1,11 @@
 # Running the PoC (fabric-samples test-network + CCaaS)
 
-Verified working end-to-end on 2026-06-14. This is the practical way to run the
-proof of concept on macOS / Docker Desktop. The custom `network/` directory is
-the design documented in Appendix A, but on Docker Desktop the peer cannot build
-the Go chaincode container image, so we deploy the same ChainCode as a
-**Chaincode-as-a-Service (CCaaS)** on Hyperledger's `fabric-samples` test-network.
+Verified working end-to-end on 2026-07-07 (with the corrected CC counting and the
+on-chain analyzerHash verification). This is the practical, verified way to run
+the proof of concept on macOS / Docker Desktop. Because the ChainCode shells out
+to `git` and Radon during endorsement, it is deployed as a
+**Chaincode-as-a-Service (CCaaS)** on Hyperledger's `fabric-samples` test-network,
+using the tooling image built from `chaincode/Dockerfile`.
 
 The contract logic, metrics, dual-hash and multi-party endorsement are identical
 to the thesis; only the way the ChainCode process is launched differs.
@@ -42,7 +43,7 @@ cd ~/Desktop/fabric-samples/test-network
 ```bash
 ./network.sh deployCCAAS \
   -ccn reputation \
-  -ccp ~/Desktop/quality-metrics-poc/chaincode \
+  -ccp ~/Desktop/code-quality-metrics-poc/chaincode \
   -ccep "AND('Org1MSP.peer','Org2MSP.peer')" \
   -c reputation-channel
 ```
@@ -53,7 +54,7 @@ two ChainCode containers: `peer0org1_reputation_ccaas`, `peer0org2_reputation_cc
 ## Step 4 - Submit metrics (both peers fetch the repo and recompute)
 
 ```bash
-cd ~/Desktop/quality-metrics-poc
+cd ~/Desktop/code-quality-metrics-poc
 source demo-env.sh
 
 peer chaincode invoke -o localhost:7050 --ordererTLSHostnameOverride orderer.example.com \
@@ -62,11 +63,11 @@ peer chaincode invoke -o localhost:7050 --ordererTLSHostnameOverride orderer.exa
   --peerAddresses localhost:7051 --tlsRootCertFiles "$ORG1_TLS" \
   --peerAddresses localhost:9051 --tlsRootCertFiles "$ORG2_TLS" \
   --waitForEvent \
-  -c '{"function":"SubmitMetrics","Args":["https://github.com/psf/requests","v2.31.0","dev-001","requests","e0d1d3151a00caa62492048bb5d9713729a8220c613cb7bd6241687236bdb2df"]}'
+  -c '{"function":"SubmitMetrics","Args":["https://github.com/psf/requests","v2.31.0","dev-001","requests","9f8c4ae579e37f751eac07d799a382ef1c1b57d4f18b6662af72962baa99167a"]}'
 ```
 
 Expected (matches Chapter 6): `status:200`, contentHash `ace32a13...`,
-avgCC 2.88, totalSLOC 6791, avgCBO 3.44, reputationScore 100.
+avgCC 2.93, totalSLOC 6791, avgCBO 3.44, reputationScore 100.
 
 ## Step 5 - Query the ledger
 
