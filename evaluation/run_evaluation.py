@@ -5,8 +5,8 @@ Re-executes the functional validation tests of Section 6.3 and the
 reproducibility assessment of Section 6.4.1 against the same test subjects,
 using the unmodified analysis functions of src/analyze.py:
 
-    Test 1 (6.3.1)  content hash and metric computation on requests v2.31.0
-    Test 2 (6.3.2)  distinct hashes across versions (v2.29.0 vs v2.31.0)
+    Test 1 (6.3.1)  content hash and metric computation on starlette 0.37.2
+    Test 2 (6.3.2)  distinct hashes across versions (0.36.3 vs 0.37.2)
     Test 3 (6.3.3)  metric range query over three metric records
     Test 4 (6.3.4)  content hash changes when one source file is modified
     Repro  (6.4.1)  three consecutive runs produce identical results
@@ -36,8 +36,10 @@ from analyze import (  # noqa: E402
 )
 
 # Reference values reported in Chapter 6.
-EXPECTED_HASH_2310 = "ace32a131486854e0b476212aafe8d52a91a470c21b323ece00bfa67b3678c9c"
-EXPECTED_HASH_2290_PREFIX = "f54145ea5e97d3b4"
+STARLETTE_URL = "https://github.com/encode/starlette"
+EXPECTED_HASH_0372 = "b7824684a6037ca0332ca54ee5b786362b56099423f7b6202822d0de1b8b09a6"
+EXPECTED_HASH_0363_PREFIX = "fb834a34ebba4366"
+SYNTH_URL = "https://github.com/abenoov/synthetic-lowquality-module"
 
 PASSED, FAILED = [], []
 
@@ -72,43 +74,38 @@ def analyse_repo(repo_url, commit_ref):
 
 
 def test_1():
-    print("\nTest 1 (6.3.1): content hash and metrics, requests v2.31.0")
-    r = analyse_repo("https://github.com/psf/requests", "v2.31.0")
-    check("contentHash matches Chapter 6", r["contentHash"] == EXPECTED_HASH_2310, r["contentHash"][:16] + "...")
-    check("numFilesAnalysed = 35", r["numFiles"] == 35, str(r["numFiles"]))
-    check("avgCC = 2.93", r["avgCC"] == 2.93, str(r["avgCC"]))
-    check("totalSLOC = 6791", r["totalSLOC"] == 6791, str(r["totalSLOC"]))
-    check("avgCBO = 3.44", r["avgCBO"] == 3.44, str(r["avgCBO"]))
+    print("\nTest 1 (6.3.1): content hash and metrics, starlette 0.37.2")
+    r = analyse_repo(STARLETTE_URL, "0.37.2")
+    check("contentHash matches Chapter 6", r["contentHash"] == EXPECTED_HASH_0372, r["contentHash"][:16] + "...")
+    check("numFilesAnalysed = 67", r["numFiles"] == 67, str(r["numFiles"]))
+    check("avgCC = 2.87", r["avgCC"] == 2.87, str(r["avgCC"]))
+    check("totalSLOC = 13232", r["totalSLOC"] == 13232, str(r["totalSLOC"]))
+    check("avgCBO = 4.1", r["avgCBO"] == 4.1, str(r["avgCBO"]))
     check("reputationScore = 100.0", r["score"] == 100.0, str(r["score"]))
     return r
 
 
-def test_2(r_2310):
+def test_2(r_0372):
     print("\nTest 2 (6.3.2): distinct hashes across versions")
-    r_2290 = analyse_repo("https://github.com/psf/requests", "v2.29.0")
+    r_0363 = analyse_repo(STARLETTE_URL, "0.36.3")
     check(
-        "v2.29.0 hash starts with " + EXPECTED_HASH_2290_PREFIX,
-        r_2290["contentHash"].startswith(EXPECTED_HASH_2290_PREFIX),
-        r_2290["contentHash"][:16] + "...",
+        "0.36.3 hash starts with " + EXPECTED_HASH_0363_PREFIX,
+        r_0363["contentHash"].startswith(EXPECTED_HASH_0363_PREFIX),
+        r_0363["contentHash"][:16] + "...",
     )
-    check("hashes differ between versions", r_2290["contentHash"] != r_2310["contentHash"])
-    check("v2.29.0 totalSLOC = 6775", r_2290["totalSLOC"] == 6775, str(r_2290["totalSLOC"]))
-    check("avgCC stable across versions (2.93)", r_2290["avgCC"] == 2.93, str(r_2290["avgCC"]))
+    check("hashes differ between versions", r_0363["contentHash"] != r_0372["contentHash"])
+    check("0.36.3 totalSLOC = 12802", r_0363["totalSLOC"] == 12802, str(r_0363["totalSLOC"]))
+    check("avgCC stable across versions (2.86)", r_0363["avgCC"] == 2.86, str(r_0363["avgCC"]))
 
 
 def test_3():
     print("\nTest 3 (6.3.3): metric range query (maxCC=5.0, maxCBO=6.0, minScore=70.0)")
-    here = os.path.dirname(os.path.abspath(__file__))
-    synthetic_dir = os.path.join(here, "synthetic")
-    _, files = compute_content_hash(synthetic_dir)
-    cc = compute_cc(synthetic_dir, files)
-    cbo = compute_cbo(synthetic_dir, files)
-    score = composite_score(cc_subscale(cc["avg_cc"]), cbo_subscale(cbo["avg_cbo"]))
+    syn = analyse_repo(SYNTH_URL, "v1.0")
 
     candidates = [
-        {"project": "requests v2.31.0", "avgCC": 2.93, "avgCBO": 3.44, "score": 100.0},
-        {"project": "flask 3.0.0", "avgCC": 2.86, "avgCBO": 2.41, "score": 100.0},
-        {"project": "synthetic module", "avgCC": cc["avg_cc"], "avgCBO": cbo["avg_cbo"], "score": score},
+        {"project": "starlette 0.37.2", "avgCC": 2.87, "avgCBO": 4.10, "score": 100.0},
+        {"project": "paramiko 3.4.0", "avgCC": 2.64, "avgCBO": 5.23, "score": 87.5},
+        {"project": "synthetic module", "avgCC": syn["avgCC"], "avgCBO": syn["avgCBO"], "score": syn["score"]},
     ]
     max_cc, max_cbo, min_score = 5.0, 6.0, 70.0
     included = [
@@ -116,10 +113,11 @@ def test_3():
         for c in candidates
         if c["avgCC"] <= max_cc and c["avgCBO"] <= max_cbo and c["score"] >= min_score
     ]
-    check("synthetic avgCC = 11.14", cc["avg_cc"] == 11.14, str(cc["avg_cc"]))
-    check("synthetic avgCBO = 7.0", cbo["avg_cbo"] == 7.0, str(cbo["avg_cbo"]))
-    check("synthetic reputationScore = 62.5", score == 62.5, str(score))
-    check("query includes requests and flask only", included == ["requests v2.31.0", "flask 3.0.0"], str(included))
+    check("synthetic avgCC = 11.14", syn["avgCC"] == 11.14, str(syn["avgCC"]))
+    check("synthetic avgCBO = 7.0", syn["avgCBO"] == 7.0, str(syn["avgCBO"]))
+    check("synthetic reputationScore = 62.5", syn["score"] == 62.5, str(syn["score"]))
+    check("query includes starlette and paramiko only",
+          included == ["starlette 0.37.2", "paramiko 3.4.0"], str(included))
 
 
 def test_4():
@@ -127,21 +125,21 @@ def test_4():
     tmpdir = tempfile.mkdtemp(prefix="eval_")
     repo_dir = os.path.join(tmpdir, "repo")
     try:
-        fetch_repo("https://github.com/psf/requests", "v2.31.0", repo_dir)
+        fetch_repo(STARLETTE_URL, "0.37.2", repo_dir)
         original, py_files = compute_content_hash(repo_dir)
-        auth_py = next(p for p in py_files if p.endswith("auth.py"))
-        with open(os.path.join(repo_dir, auth_py), "a") as fh:
+        target = next(p for p in py_files if p.endswith("applications.py"))
+        with open(os.path.join(repo_dir, target), "a") as fh:
             fh.write("\n# one added line\n")
         modified, _ = compute_content_hash(repo_dir)
-        check("original hash matches Chapter 6", original == EXPECTED_HASH_2310)
+        check("original hash matches Chapter 6", original == EXPECTED_HASH_0372)
         check("modified codebase produces different hash", modified != original, modified[:16] + "...")
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 def reproducibility():
-    print("\nReproducibility (6.4.1): three consecutive runs on requests v2.31.0")
-    runs = [analyse_repo("https://github.com/psf/requests", "v2.31.0") for _ in range(3)]
+    print("\nReproducibility (6.4.1): three consecutive runs on starlette 0.37.2")
+    runs = [analyse_repo(STARLETTE_URL, "0.37.2") for _ in range(3)]
     check("all three content hashes identical", len({r["contentHash"] for r in runs}) == 1)
     check("all three avgCC identical", len({r["avgCC"] for r in runs}) == 1, str(runs[0]["avgCC"]))
     check("all three totalSLOC identical", len({r["totalSLOC"] for r in runs}) == 1, str(runs[0]["totalSLOC"]))

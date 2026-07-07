@@ -1,0 +1,20 @@
+{
+  "developerID": "dev_encode",
+  "projectName": "starlette",
+  "commitRef": "0.37.2",
+  "contentHash": "b7824684a6037ca0332ca54ee5b786362b56099423f7b6202822d0de1b8b09a6",
+  "analyzerHash": "9f8c4ae579e37f751eac07d799a382ef1c1b57d4f18b6662af72962baa99167a",
+  "numFilesAnalysed": 67,
+  "avgCC": 2.87,
+  "numFunctions": 994,
+  "totalSLOC": 13232,
+  "totalLLOC": 9984,
+  "totalComments": 626,
+  "avgCBO": 4.1,
+  "numClasses": 144,
+  "ccSubscale": 100,
+  "cboSubscale": 100,
+  "reputationScore": 100.0,
+  "analysisTool": "radon 6.0.1 + custom-cbo-ast",
+  "timestamp": "2026-07-07T20:41:40.440434+00:00"
+}

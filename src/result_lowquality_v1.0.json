@@ -1,7 +1,7 @@
 {
   "developerID": "dev_synthetic",
-  "projectName": "complex_module",
-  "commitRef": "local",
+  "projectName": "lowquality",
+  "commitRef": "v1.0",
   "contentHash": "ce04bd51b065a63c2ddfac8bab6be1f519af9a7ab2193a40011362287847b692",
   "analyzerHash": "9f8c4ae579e37f751eac07d799a382ef1c1b57d4f18b6662af72962baa99167a",
   "numFilesAnalysed": 1,
@@ -16,5 +16,5 @@
   "cboSubscale": 75,
   "reputationScore": 62.5,
   "analysisTool": "radon 6.0.1 + custom-cbo-ast",
-  "timestamp": "2026-07-07T16:21:47.203812+00:00"
+  "timestamp": "2026-07-07T21:59:49.547534+00:00"
 }

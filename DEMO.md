@@ -63,11 +63,11 @@ peer chaincode invoke -o localhost:7050 --ordererTLSHostnameOverride orderer.exa
   --peerAddresses localhost:7051 --tlsRootCertFiles "$ORG1_TLS" \
   --peerAddresses localhost:9051 --tlsRootCertFiles "$ORG2_TLS" \
   --waitForEvent \
-  -c '{"function":"SubmitMetrics","Args":["https://github.com/psf/requests","v2.31.0","dev-001","requests","9f8c4ae579e37f751eac07d799a382ef1c1b57d4f18b6662af72962baa99167a"]}'
+  -c '{"function":"SubmitMetrics","Args":["https://github.com/encode/starlette","0.37.2","dev-001","starlette","9f8c4ae579e37f751eac07d799a382ef1c1b57d4f18b6662af72962baa99167a"]}'
 ```
 
-Expected (matches Chapter 6): `status:200`, contentHash `ace32a13...`,
-avgCC 2.93, totalSLOC 6791, avgCBO 3.44, reputationScore 100.
+Expected (matches Chapter 6): `status:200`, contentHash `b7824684...`,
+avgCC 2.87, totalSLOC 13232, avgCBO 4.10, reputationScore 100.
 
 ## Step 5 - Query the ledger
 

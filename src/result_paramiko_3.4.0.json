@@ -1,0 +1,20 @@
+{
+  "developerID": "dev_paramiko",
+  "projectName": "paramiko",
+  "commitRef": "3.4.0",
+  "contentHash": "8828b083a0ebccbd554d58d7c9d6e001dbbc090836eae11c0c5b4086762e9bd1",
+  "analyzerHash": "9f8c4ae579e37f751eac07d799a382ef1c1b57d4f18b6662af72962baa99167a",
+  "numFilesAnalysed": 87,
+  "avgCC": 2.64,
+  "numFunctions": 1513,
+  "totalSLOC": 19500,
+  "totalLLOC": 16200,
+  "totalComments": 3491,
+  "avgCBO": 5.23,
+  "numClasses": 222,
+  "ccSubscale": 100,
+  "cboSubscale": 75,
+  "reputationScore": 87.5,
+  "analysisTool": "radon 6.0.1 + custom-cbo-ast",
+  "timestamp": "2026-07-07T20:30:38.762297+00:00"
+}

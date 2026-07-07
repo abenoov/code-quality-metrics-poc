@@ -15,3 +15,6 @@ demo-output/
 
 # macOS
 .DS_Store
+
+# Demo run results
+run-output/

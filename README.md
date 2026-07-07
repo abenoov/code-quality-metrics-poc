@@ -28,14 +28,15 @@ src/         Python off-chain analysis module
                      verified on-chain (kept byte-identical to chaincode/analyze.py)
   requirements.txt   radon==6.0.1 (A.3)
   result_*.json      recorded MetricRecords from the Chapter 6 evaluation
+                     (starlette 0.37.2/0.36.3, paramiko 3.4.0, lowquality v1.0)
 
-evaluation/  Chapter 6 evaluation artifacts
-  synthetic/complex_module.py  Test Subject 3: synthetic low-quality module (6.2);
-                               avgCC 11.14, SLOC 137, avgCBO 7.0, score 62.5
-  analyze_local.py             applies the analyze.py pipeline to a local directory
-  run_evaluation.py            reproduces Tests 1-4 (6.3) and reproducibility (6.4.1)
-  result_complex_module_local.json  recorded MetricRecord for the synthetic module
+evaluation/  Chapter 6 evaluation harness
+  run_evaluation.py  reproduces Tests 1-4 (6.3) and reproducibility (6.4.1)
 ```
+
+The synthetic low-quality control subject (Test Subject 3, score 62.5) is
+published as its own repository so it is analysed by URL like the others:
+https://github.com/abenoov/synthetic-lowquality-module (tag `v1.0`).
 
 ## Three metrics (Section 4.5.2)
 
@@ -56,11 +57,11 @@ the 5 / 10 / 15 thresholds (Section 4.5.3).
 cd src
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-python analyze.py https://github.com/psf/requests v2.31.0 dev_psf requests
+python analyze.py https://github.com/encode/starlette 0.37.2 dev_encode starlette
 ```
 
 This reproduces the primary evaluation result of Section 6.3.1
-(contentHash `ace32a13…`, avgCC 2.93, avgCBO 3.44, reputationScore 100.0).
+(contentHash `b7824684…`, avgCC 2.87, avgCBO 4.10, reputationScore 100.0).
 
 **2. Full Fabric deployment (Chaincode-as-a-Service).** During endorsement the
 ChainCode shells out to `git`, Radon and the CBO/analyzer scripts, so it runs in
@@ -69,7 +70,7 @@ the tooling image built from `chaincode/Dockerfile` and is deployed as a
 complete, verified end-to-end procedure — bring up the network, `deployCCAAS`,
 then `SubmitMetrics` / `QueryByMetricRange` via the `peer` CLI — is documented in
 **[DEMO.md](DEMO.md)**. It reproduces the same on-chain record shown above
-(avgCC 2.93, numFunctions 582, reputationScore 100).
+(avgCC 2.87, numFunctions 994, reputationScore 100).
 
 ## Reproducing the Chapter 6 evaluation
 
