@@ -1,0 +1,91 @@
+# Running the PoC (fabric-samples test-network + CCaaS)
+
+Verified working end-to-end on 2026-06-14. This is the practical way to run the
+proof of concept on macOS / Docker Desktop. The custom `network/` directory is
+the design documented in Appendix A, but on Docker Desktop the peer cannot build
+the Go chaincode container image, so we deploy the same ChainCode as a
+**Chaincode-as-a-Service (CCaaS)** on Hyperledger's `fabric-samples` test-network.
+
+The contract logic, metrics, dual-hash and multi-party endorsement are identical
+to the thesis; only the way the ChainCode process is launched differs.
+
+## Prerequisites (one-time)
+
+1. **Docker Desktop** running, with the **containerd image store OFF**.
+   Check: `docker info | grep "Storage Driver"` must print `overlay2`.
+   If it prints `overlayfs`, disable it (Settings -> General ->
+   "Use containerd for pulling and storing images", uncheck, Apply & Restart).
+2. **fabric-samples** at `~/Desktop/fabric-samples` (binaries in `bin/`).
+3. **Go** and **Docker** on PATH.
+
+## Step 1 - Fabric images (only if `docker images | grep fabric` is empty)
+
+```bash
+for img in fabric-peer fabric-orderer fabric-tools fabric-ccenv fabric-baseos; do
+  docker pull hyperledger/$img:2.5.15
+  docker tag hyperledger/$img:2.5.15 hyperledger/$img:latest
+  docker tag hyperledger/$img:2.5.15 hyperledger/$img:2.5
+done
+docker pull couchdb:3.4.2
+```
+
+## Step 2 - Bring up the network + channel
+
+```bash
+cd ~/Desktop/fabric-samples/test-network
+./network.sh down                       # clean any previous state
+./network.sh up createChannel -c reputation-channel -s couchdb
+```
+
+## Step 3 - Deploy the ChainCode as a service
+
+```bash
+./network.sh deployCCAAS \
+  -ccn reputation \
+  -ccp ~/Desktop/quality-metrics-poc/chaincode \
+  -ccep "AND('Org1MSP.peer','Org2MSP.peer')" \
+  -c reputation-channel
+```
+
+This builds `reputation_ccaas_image` (Go server + git + Radon 6.0.1) and starts
+two ChainCode containers: `peer0org1_reputation_ccaas`, `peer0org2_reputation_ccaas`.
+
+## Step 4 - Submit metrics (both peers fetch the repo and recompute)
+
+```bash
+cd ~/Desktop/quality-metrics-poc
+source demo-env.sh
+
+peer chaincode invoke -o localhost:7050 --ordererTLSHostnameOverride orderer.example.com \
+  --tls --cafile "$ORDERER_CA" \
+  -C reputation-channel -n reputation \
+  --peerAddresses localhost:7051 --tlsRootCertFiles "$ORG1_TLS" \
+  --peerAddresses localhost:9051 --tlsRootCertFiles "$ORG2_TLS" \
+  --waitForEvent \
+  -c '{"function":"SubmitMetrics","Args":["https://github.com/psf/requests","v2.31.0","dev-001","requests","e0d1d3151a00caa62492048bb5d9713729a8220c613cb7bd6241687236bdb2df"]}'
+```
+
+Expected (matches Chapter 6): `status:200`, contentHash `ace32a13...`,
+avgCC 2.88, totalSLOC 6791, avgCBO 3.44, reputationScore 100.
+
+## Step 5 - Query the ledger
+
+```bash
+# developer history
+peer chaincode query -C reputation-channel -n reputation \
+  -c '{"function":"QueryDeveloperHistory","Args":["dev-001"]}'
+
+# rich query over CouchDB by metric range (maxCC, maxCBO, minScore)
+peer chaincode query -C reputation-channel -n reputation \
+  -c '{"function":"QueryByMetricRange","Args":["5.0","6.0","70.0"]}'
+```
+
+CouchDB UI: http://localhost:5984/_utils (admin / adminpw).
+
+## Tear down
+
+```bash
+cd ~/Desktop/fabric-samples/test-network
+./network.sh down
+docker rm -f peer0org1_reputation_ccaas peer0org2_reputation_ccaas 2>/dev/null
+```

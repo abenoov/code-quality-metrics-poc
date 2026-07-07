@@ -1,0 +1,19 @@
+{
+  "developerID": "dev_pallets",
+  "projectName": "flask",
+  "commitRef": "3.0.0",
+  "contentHash": "2c5019072394b7ac81826c001edd74f7b62a58598e645887fe396c5467422d37",
+  "numFilesAnalysed": 82,
+  "avgCC": 2.87,
+  "numFunctions": 882,
+  "totalSLOC": 9909,
+  "totalLLOC": 8883,
+  "totalComments": 888,
+  "avgCBO": 2.41,
+  "numClasses": 136,
+  "ccSubscale": 100,
+  "cboSubscale": 100,
+  "reputationScore": 100.0,
+  "analysisTool": "radon 6.0.1 + custom-cbo-ast",
+  "timestamp": "2026-04-13T12:24:19.033946+00:00"
+}

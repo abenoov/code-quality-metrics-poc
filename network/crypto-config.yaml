@@ -1,0 +1,28 @@
+# Cryptographic material specification for the proof-of-concept network
+# (Section 5.4.2). Consumed by the Fabric `cryptogen` tool to generate the MSP
+# identities and TLS certificates for one orderer organisation and two peer
+# organisations, each with a single peer and an admin user.
+
+OrdererOrgs:
+  - Name: Orderer
+    Domain: reputation.com
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: orderer
+
+PeerOrgs:
+  - Name: Org1
+    Domain: org1.reputation.com
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+    Users:
+      Count: 1
+
+  - Name: Org2
+    Domain: org2.reputation.com
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+    Users:
+      Count: 1

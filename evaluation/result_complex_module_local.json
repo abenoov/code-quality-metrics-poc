@@ -1,0 +1,20 @@
+{
+  "developerID": "dev_synthetic",
+  "projectName": "complex_module",
+  "commitRef": "local",
+  "contentHash": "ce04bd51b065a63c2ddfac8bab6be1f519af9a7ab2193a40011362287847b692",
+  "analyzerHash": "e0d1d3151a00caa62492048bb5d9713729a8220c613cb7bd6241687236bdb2df",
+  "numFilesAnalysed": 1,
+  "avgCC": 11.67,
+  "numFunctions": 9,
+  "totalSLOC": 137,
+  "totalLLOC": 140,
+  "totalComments": 0,
+  "avgCBO": 7.0,
+  "numClasses": 2,
+  "ccSubscale": 50,
+  "cboSubscale": 75,
+  "reputationScore": 62.5,
+  "analysisTool": "radon 6.0.1 + custom-cbo-ast",
+  "timestamp": "2026-06-10T12:07:08.633571+00:00"
+}

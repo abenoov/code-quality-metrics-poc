@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+src/venv/
+
+# Go build artifact
+chaincode/chaincode
+
+# Fabric generated material
+network/crypto-material/
+network/channel-artifacts/
+
+# Demo snapshots
+demo-output/
+
+# macOS
+.DS_Store

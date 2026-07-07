@@ -1,0 +1,11 @@
+# Keep the Docker build context small when building an image from the
+# implementation root: exclude thesis text and Fabric-generated material.
+src/venv/
+additional-resources/
+chapters/
+network/crypto-material/
+network/channel-artifacts/
+.git/
+*.pdf
+*.docx
+.DS_Store

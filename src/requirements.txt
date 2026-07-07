@@ -1,0 +1,6 @@
+# Python dependencies for the analysis module and query interface (Appendix A.3).
+# Radon is pinned to 6.0.1 so that metric values match those reported in
+# Chapter 6 and the analyzerHash recorded on the ledger.
+radon==6.0.1
+flask==3.0.0
+hfc

@@ -1,0 +1,20 @@
+{
+  "developerID": "dev_psf",
+  "projectName": "requests",
+  "commitRef": "v2.31.0",
+  "contentHash": "ace32a131486854e0b476212aafe8d52a91a470c21b323ece00bfa67b3678c9c",
+  "analyzerHash": "e0d1d3151a00caa62492048bb5d9713729a8220c613cb7bd6241687236bdb2df",
+  "numFilesAnalysed": 35,
+  "avgCC": 2.89,
+  "numFunctions": 651,
+  "totalSLOC": 6791,
+  "totalLLOC": 5308,
+  "totalComments": 867,
+  "avgCBO": 3.44,
+  "numClasses": 81,
+  "ccSubscale": 100,
+  "cboSubscale": 100,
+  "reputationScore": 100.0,
+  "analysisTool": "radon 6.0.1 + custom-cbo-ast",
+  "timestamp": "2026-06-10T11:28:13.637003+00:00"
+}
